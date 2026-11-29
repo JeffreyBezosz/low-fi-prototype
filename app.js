@@ -129,10 +129,21 @@ function monsterStats() {
   return { level, points: points % 250, left: `Nog ${250 - points % 250} punten tot level ${level + 1}` };
 }
 
-const monsterImage = `<svg class="monster" viewBox="8 0 216 120" role="img" aria-label="Zwaaiend monstertje met twee hoorntjes">
-  <path fill="currentColor" d="M 40 117 C 42 113 46 110 50 108 C 38 97 39 78 46 66 C 22 64 13 52 13 35 C 13 19 23 8 38 6 C 30 24 34 39 47 46 C 53 41 61 37 72 35 C 77 22 87 17 101 19 L 95 31 C 106 27 119 29 124 34 L 114 36 C 126 37 133 40 139 45 C 151 36 154 22 146 5 C 164 9 174 21 174 38 C 174 51 166 60 153 65 C 161 77 159 93 154 101 C 164 108 169 99 168 90 C 160 84 162 75 167 76 C 170 76 172 80 174 82 C 171 69 175 65 180 67 C 183 68 183 73 184 77 C 185 68 193 68 195 72 C 198 76 194 81 194 83 C 200 78 206 81 205 86 C 204 91 199 95 194 100 C 193 108 190 114 186 117 Z"/>
-  <path fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" d="M 202 49 Q 216 54 219 67 M 197 57 Q 207 62 210 74"/>
+const monsterImage = `<svg class="monster" viewBox="0 0 120 110" role="img" aria-label="Paars monstertje met twee oortjes">
+  <ellipse cx="60" cy="104" rx="34" ry="5" fill="#d9cdf7"/>
+  <path fill="#a78bfa" d="M22 30 L30 6 L46 24 Q60 18 74 24 L90 6 L98 30 Q108 46 104 66 Q98 98 60 100 Q22 98 16 66 Q12 46 22 30 Z"/>
+  <circle cx="45" cy="56" r="11" fill="#fff"/><circle cx="75" cy="56" r="11" fill="#fff"/>
+  <circle cx="47" cy="58" r="5" fill="#2a1f4a"/><circle cx="73" cy="58" r="5" fill="#2a1f4a"/>
+  <path d="M50 76 Q60 84 70 76" fill="none" stroke="#2a1f4a" stroke-width="3" stroke-linecap="round"/>
 </svg>`;
+
+const storyImage = `<div class="story-image" aria-hidden="true"><svg viewBox="0 0 240 60">
+  <rect x="52" y="20" width="44" height="30" rx="4" fill="#a0613a"/><rect x="52" y="14" width="44" height="12" rx="5" fill="#c07a4a"/>
+  <rect x="70" y="24" width="8" height="10" rx="1" fill="#e8b33a"/>
+  <circle cx="118" cy="32" r="6" fill="none" stroke="#e8b33a" stroke-width="3"/><path d="M124 32 H142 M136 32 V38 M140 32 V36" stroke="#e8b33a" stroke-width="3"/>
+  <path d="M164 38 H188 L184 52 H168 Z" fill="#c4683e"/><path d="M176 38 V24" stroke="#4a8a3a" stroke-width="3"/>
+  <ellipse cx="170" cy="24" rx="7" ry="4" fill="#5aa046"/><ellipse cx="182" cy="20" rx="7" ry="4" fill="#5aa046"/>
+</svg></div>`;
 
 const chestImage = `<div class="thumbnail" aria-hidden="true"><svg viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="2">
   <path d="M2 42V12Q2 2 12 2H52Q62 2 62 12V42ZM2 20H26M38 20H62M14 2V20M50 2V20M26 16H38V24L35 28H29L26 24Z"/>
@@ -216,7 +227,7 @@ function nextQuestion(assignment) {
 
 function readingScreen(assignment) {
   return exercisePage(0, `<p class="eyebrow">Leesopdracht</p>
-    <article class="panel passage"><h1>${escapeHTML(assignment.title)}</h1><hr>
+    <article class="panel passage"><h1>${escapeHTML(assignment.title)}</h1>${assignment.id === 'schat' ? storyImage : ''}<hr>
       ${assignment.passage.map(part => `<p>${escapeHTML(part)}</p>`).join('')}
     </article>
     <div class="actions"><span class="muted">Stap 1 van 3</span>
@@ -245,7 +256,7 @@ function questionScreen(assignment, step) {
 
 function passageAside(assignment, extra = '') {
   return `<aside class="passage-aside"><section class="panel passage small-passage" aria-label="Leestekst">
-      <h2>${escapeHTML(assignment.title)}</h2>
+      <h2>${escapeHTML(assignment.title)}</h2>${assignment.id === 'schat' ? storyImage : ''}
       ${assignment.passage.map(part => `<p>${escapeHTML(part)}</p>`).join('')}
     </section>${extra}</aside>`;
 }
@@ -311,7 +322,7 @@ function overviewScreen(assignment) {
     </section>
     <section class="panel grown"><div><h2>Je monstertje is gegroeid!</h2>
       <p class="muted">Met de XP van deze opdracht groeit je monstertje een beetje.</p></div>
-      <div class="before-after"><figure>${monsterImage}<figcaption>Voor</figcaption></figure>
+      <div class="before-after"><figure class="before">${monsterImage}<figcaption>Voor</figcaption></figure>
         <figure class="after">${monsterImage}<figcaption>Na</figcaption></figure></div>
     </section>
     <div class="actions"><a class="button" href="#antwoorden/${assignment.id}"><span aria-hidden="true">←</span> Terug naar je antwoorden</a>
