@@ -13,19 +13,46 @@ const leesopdrachten = [
         question: 'Waar vindt Lina de sleutel?',
         options: ['In een houten krat', 'Onder de keukentafel', 'Op de vensterbank', 'Achter het kelderraam'],
         correct: 1,
-        explanation: 'Onder de keukentafel lag de sleutel met het briefje eraan.'
+        explanation: 'Onder de keukentafel lag de sleutel met het briefje eraan.',
+        support: 'Lees alinea 1 opnieuw. Zoek de plek waar Lina iets vindt.',
+        practice: {
+          title: 'De sleutel terugvinden',
+          instruction: 'Lees terug in alinea 1. Let op de plek waar Lina de sleutel vond.',
+          question: 'Welke woorden zeggen waar Lina de sleutel vond?',
+          options: ['Onder de keukentafel', 'Door het kelderraam'],
+          correct: 0,
+          feedback: ['Juist! In de eerste zin staat dat Lina de sleutel onder de keukentafel vond.', 'Niet helemaal. Door het kelderraam zag Lina de kratten, niet de sleutel. Lees de eerste zin nog eens.']
+        }
       },
       {
         question: 'Waar vindt Lina het oude kistje?',
         options: ['Onder de keukentafel', 'Naast de appelboom', 'Op de vensterbank', 'Achter de kratten in de kelder'],
         correct: 3,
-        explanation: 'In de tekst staat dat het kistje achter de kratten in de kelder stond.'
+        explanation: 'In de tekst staat dat het kistje achter de kratten in de kelder stond.',
+        support: 'Lees alinea 2 opnieuw. Het antwoord staat in de eerste zin.',
+        practice: {
+          title: 'Het kistje terugvinden',
+          instruction: 'Lees terug in alinea 2. Zoek in de eerste zin naar \u2018kistje\u2019.',
+          question: 'Welk deel van de zin vertelt waar het kistje stond?',
+          options: ['Achter de kratten', 'In het zakje'],
+          correct: 0,
+          feedback: ['Juist! \u2018Achter de kratten\u2019 vertelt waar het kistje stond.', 'Niet helemaal. In het zakje zaten de appelpitten. Lees de eerste zin van alinea 2 nog eens.']
+        }
       },
       {
         question: 'Waarom staat er dat de schat vanzelf groeit?',
         options: ['Uit de appelpit kan een appelboom groeien.', 'Opa verstopt elke dag iets in het kistje.', 'De regen maakt het kistje groter.', 'De appels in de kelder worden groter.'],
         correct: 0,
-        explanation: 'Op het einde komt er al een groen blaadje uit de pit.'
+        explanation: 'Op het einde komt er al een groen blaadje uit de pit.',
+        support: 'Lees het tweede briefje en kijk wat er op het einde gebeurt.',
+        practice: {
+          title: 'Een aanwijzing begrijpen',
+          instruction: 'Lees het tweede briefje en kijk daarna wat er op het einde gebeurt.',
+          question: 'Welke gebeurtenis laat zien dat de schat groeit?',
+          options: ['Er verschijnt een groen blaadje', 'Lina opent het deksel'],
+          correct: 0,
+          feedback: ['Juist! Uit de pit groeit een plantje. Dat is de schat die vanzelf groeit.', 'Niet helemaal. Het deksel openen gebeurt eerder. Kijk naar de laatste zin van de tekst.']
+        }
       }
     ]
   },
