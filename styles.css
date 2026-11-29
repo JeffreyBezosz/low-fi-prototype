@@ -155,6 +155,23 @@ h2 + .stats, h2 + .stack { margin-top: 0.7rem; }
 .overview { padding: 1.8rem; }
 .overview h1 { margin: 0.4rem 0; }
 
+/* Tekst naast de vragen, leessteun en extra oefenen */
+.page.wide { max-width: 72rem; }
+.question-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); align-items: start; gap: 1.2rem; }
+.passage-aside { display: grid; gap: 0.7rem; justify-items: start; }
+.small-passage h2 { margin-bottom: 0.6rem; font-size: 1rem; }
+.small-passage p { font-size: 0.88rem; line-height: 1.6; }
+.small-passage p + p { margin-top: 0.8rem; }
+.support { padding: 0.7rem 0.9rem; border-left: 3px solid var(--ink); background: #fff; font-size: 0.9rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
+.chips [aria-pressed="true"] { border-color: var(--ink); background: #f0f0f0; }
+.practice-feedback { margin-top: 1rem; font-weight: 600; }
+.grown { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; background: #f1ecfb; }
+.before-after { display: flex; align-items: end; gap: 1rem; }
+.before-after figure { margin: 0; text-align: center; font-size: 0.8rem; }
+.before-after .monster { width: 3.5rem; }
+.before-after .after .monster { width: 5.5rem; }
+
 /* Leerkracht */
 .heading-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 1rem; }
 .notice { padding: 0.7rem 1rem; margin-bottom: 1rem; border: 1px solid var(--bar); border-radius: 0.3rem; background: #fff; }
@@ -178,7 +195,18 @@ textarea { resize: vertical; }
 .form-error { color: #8a1f1f; }
 .form-error:empty { display: none; }
 
+.button-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.section-bottom { margin-bottom: 1rem; }
+.result-stats { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 1rem; }
+.result-stats > .panel { display: grid; gap: 0.2rem; align-content: start; }
+.result-stats strong { font-size: 1.5rem; }
+.per-question { display: grid; gap: 0.9rem; padding-left: 0; margin-top: 0.8rem; list-style: none; }
+.per-question p { font-size: 0.9rem; }
+
 /* Ouder */
+.level-card { display: grid; gap: 0.8rem; margin: 1.2rem 0 1.4rem; }
+.level-grid { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 1rem; }
+.tips { display: grid; gap: 0.4rem; margin-top: 0.7rem; padding-left: 1.2rem; }
 .xp-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1.2rem 0 1.4rem; }
 .xp-card > div:last-child { width: min(55%, 27rem); }
 .xp-card > div:last-child p { display: flex; flex-wrap: wrap; justify-content: space-between; margin-bottom: 0.4rem; font-size: 0.9rem; }
@@ -193,7 +221,7 @@ textarea { resize: vertical; }
 .screen-index a { display: inline-block; padding: 0.35rem 0; }
 
 @media (max-width: 760px) {
-  .student-grid, .teacher-grid, .parent-grid { grid-template-columns: minmax(0, 1fr); }
+  .student-grid, .teacher-grid, .parent-grid, .question-layout, .result-stats, .level-grid { grid-template-columns: minmax(0, 1fr); }
   .site-header-inner { gap: 0.4rem 1rem; }
   .has-user .site-nav { order: 3; width: 100%; }
   .site-nav a, .steps li { padding: 0.45rem 0.55rem; font-size: 0.85rem; }

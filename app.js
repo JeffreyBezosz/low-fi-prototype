@@ -9,6 +9,7 @@ const studentNav = [
 
 // Alle schermen in de volgorde van het prototype.
 const screens = [
+  ['Start', 'start', 'Kies je account'],
   ['Leerling', 'leerling', 'Dashboard'],
   ['Leerling', 'monster', 'Mijn monstertje'],
   ['Leerling', 'opdrachten', 'Leesopdrachten'],
@@ -17,10 +18,14 @@ const screens = [
   ['Leerling', 'vragen/schat/2', 'Leesopdracht · Vraag 2'],
   ['Leerling', 'vragen/schat/3', 'Leesopdracht · Vraag 3'],
   ['Leerling', 'antwoorden/schat', 'Leesopdracht · Antwoorden'],
+  ['Leerling', 'oefenen/schat/1', 'Extra oefenen · 1'],
+  ['Leerling', 'oefenen/schat/2', 'Extra oefenen · 2'],
+  ['Leerling', 'oefenen/schat/3', 'Extra oefenen · 3'],
   ['Leerling', 'overzicht/schat', 'Leesopdracht · Overzicht'],
   ['Leerling', 'voortgang', 'Mijn voortgang'],
   ['Leerkracht', 'leerkracht', 'Dashboard'],
   ['Leerkracht', 'leerlingen', 'Alle leerlingen'],
+  ['Leerkracht', 'resultaten/emma', 'Resultaten van Emma'],
   ['Leerkracht', 'nieuw', 'Nieuwe leesopdracht'],
   ['Leerkracht', 'sjablonen', 'Opdrachtensjablonen'],
   ['Leerkracht', 'nieuw/begrijpend-lezen', 'Nieuwe leesopdracht · Begrijpend lezen'],
@@ -53,7 +58,7 @@ function escapeHTML(value) {
 }
 
 const allAssignments = () => [...leesopdrachten, ...state.custom];
-const currentHash = () => location.hash.slice(1) || 'leerling';
+const currentHash = () => location.hash.slice(1) || 'start';
 
 function currentRoute() {
   const [screen, id, step] = currentHash().split('/');
@@ -93,10 +98,10 @@ function menu(items, current) {
 
 const studentPage = (current, content) => page('leerling', menu(studentNav, current), content, { user: 'Milan' });
 
-function exercisePage(active, content) {
+function exercisePage(active, content, width = 'narrow') {
   const steps = `<ol class="steps" aria-label="Stappen van de leesopdracht">${['Lezen', 'Vragen', 'Antwoorden'].map((label, index) =>
     `<li ${index === active ? 'aria-current="step"' : ''}>${index + 1}. ${label}</li>`).join('')}</ol>`;
-  return page('leerling', steps, content, { width: 'narrow' });
+  return page('leerling', steps, content, { width });
 }
 
 function teacherPage(current, label, content) {
@@ -173,7 +178,8 @@ function monsterScreen() {
     ${monsterImage}
     <p><strong>Level ${level}</strong> · ${left}</p>
     ${progress(points, 'Punten naar het volgende level', 250)}
-    <a class="button primary" href="#opdrachten">Verdien meer punten</a>
+    <p class="muted">Rond een leesopdracht af om XP te verdienen. Op het puntenoverzicht zie je hoe je monstertje groeit.</p>
+    <a class="button primary" href="#lezen/schat">Start de leesopdracht <span aria-hidden="true">→</span></a>
   </section>`);
 }
 
@@ -222,14 +228,47 @@ function questionScreen(assignment, step) {
   const index = Math.min(Math.max(Number.parseInt(step, 10) || 1, 1), total) - 1;
   const { question, options } = assignment.questions[index];
   const answer = draftFor(assignment)[index];
-  return exercisePage(1, `<p class="eyebrow">Vraag ${index + 1} van ${total}</p>
+  const { support } = assignment.questions[index];
+  return exercisePage(1, `<div class="question-layout">
+    ${passageAside(assignment, `<button type="button" class="button" data-action="support" aria-expanded="false" aria-controls="support">Leessteun</button>
+      <p class="support" id="support" hidden>${escapeHTML(support ?? 'Lees de tekst nog eens rustig. Zoek de woorden uit de vraag terug in de tekst.')}</p>`)}
+    <div><p class="eyebrow">Vraag ${index + 1} van ${total}</p>
     <section class="panel"><p class="eyebrow">${escapeHTML(assignment.title)}</p><hr>
       <h1 class="question">${escapeHTML(question)}</h1>
       <p class="muted">Kies één antwoord om verder te gaan.</p>
       <div class="options">${options.map((option, value) => `<button type="button" class="answer-option"
         data-question="${index}" data-answer="${value}" aria-pressed="${answer === value}">${escapeHTML(option)}</button>`).join('')}</div>
     </section>
-    <div class="actions"><a class="button" href="#lezen/${assignment.id}"><span aria-hidden="true">←</span> Terug naar lezen</a></div>`);
+    <div class="actions"><a class="button" href="#lezen/${assignment.id}"><span aria-hidden="true">←</span> Terug naar lezen</a></div></div>
+  </div>`, 'wide');
+}
+
+function passageAside(assignment, extra = '') {
+  return `<aside class="passage-aside"><section class="panel passage small-passage" aria-label="Leestekst">
+      <h2>${escapeHTML(assignment.title)}</h2>
+      ${assignment.passage.map(part => `<p>${escapeHTML(part)}</p>`).join('')}
+    </section>${extra}</aside>`;
+}
+
+function practiceScreen(assignment, step) {
+  const items = assignment.questions.filter(item => item.practice);
+  const index = Math.min(Math.max(Number.parseInt(step, 10) || 1, 1), items.length || 1) - 1;
+  const practice = items[index]?.practice;
+  const back = `<a class="button" href="#antwoorden/${assignment.id}"><span aria-hidden="true">←</span> Terug naar je antwoorden</a>`;
+  if (!practice) return page('leerling', '', `${back}<p class="section-gap">Voor deze opdracht is er nog geen extra oefening.</p>`);
+  return page('leerling', '', `${back}
+    <div class="question-layout section-gap">
+      ${passageAside(assignment)}
+      <section class="panel"><p class="eyebrow">Extra oefenen · ${index + 1} van ${items.length}</p>
+        <h1 class="question">${escapeHTML(practice.title)}</h1>
+        <p class="muted">${escapeHTML(practice.instruction)}</p>
+        <h2 class="section-gap">${escapeHTML(practice.question)}</h2>
+        <div class="chips">${practice.options.map((option, value) =>
+          `<button type="button" class="button" data-practice="${value}" data-step="${index}">${escapeHTML(option)}</button>`).join('')}</div>
+        <p class="practice-feedback" role="status">Kies een antwoord om feedback te krijgen.</p>
+        ${index + 1 < items.length ? `<div class="actions"><span></span><a class="button primary" href="#oefenen/${assignment.id}/${index + 2}">Volgende oefening <span aria-hidden="true">→</span></a></div>` : ''}
+      </section>
+    </div>`, { width: 'wide' });
 }
 
 // Zonder ingediend resultaat tonen de resultaatschermen de beginstand (0 juist).
@@ -252,6 +291,8 @@ function answerScreen(assignment) {
         <p>Jouw antwoord${given ? ` · ${escapeHTML(options[answer])}` : ''}</p>
         <p><strong>Juiste antwoord · ${escapeHTML(options[correct])}</strong></p>
         ${explanation ? `<p class="muted">${escapeHTML(explanation)}</p>` : ''}
+        ${assignment.questions[index].practice && answer !== correct
+          ? `<p><a class="button" href="#oefenen/${assignment.id}/${assignment.questions.slice(0, index + 1).filter(item => item.practice).length}">Extra oefenen</a></p>` : ''}
       </section>`;
     }).join('')}</div>
     <div class="actions"><a class="button" href="#lezen/${assignment.id}"><span aria-hidden="true">←</span> Terug naar lezen</a>
@@ -267,6 +308,11 @@ function overviewScreen(assignment) {
       <dl class="stats"><div><dt>Jouw score</dt><dd>${percent}%</dd></div>
         <div><dt>Punten verdiend</dt><dd>+${percent}</dd></div>
         <div><dt>XP verdiend</dt><dd>+${xp}</dd></div></dl>
+    </section>
+    <section class="panel grown"><div><h2>Je monstertje is gegroeid!</h2>
+      <p class="muted">Met de XP van deze opdracht groeit je monstertje een beetje.</p></div>
+      <div class="before-after"><figure>${monsterImage}<figcaption>Voor</figcaption></figure>
+        <figure class="after">${monsterImage}<figcaption>Na</figcaption></figure></div>
     </section>
     <div class="actions"><a class="button" href="#antwoorden/${assignment.id}"><span aria-hidden="true">←</span> Terug naar je antwoorden</a>
       <a class="button primary" href="#leerling">Naar het dashboard <span aria-hidden="true">→</span></a></div>`, { width: 'narrow centered' });
@@ -291,7 +337,8 @@ function teacherScreen() {
     </dl>
     <div class="teacher-grid">
       <section class="panel"><h2>Voortgang per leerling</h2>${studentTable(leerlingen.slice(0, 4))}
-        <a class="button" href="#leerlingen">Bekijk alle leerlingen <span aria-hidden="true">→</span></a></section>
+        <div class="button-row"><a class="button" href="#leerlingen">Bekijk alle leerlingen <span aria-hidden="true">→</span></a>
+        <a class="button" href="#resultaten/emma">Bekijk resultaten van Emma <span aria-hidden="true">→</span></a></div></section>
       <section class="panel stack quick-actions"><h2>Snelle acties</h2>
         <a class="button primary" href="#nieuw">+ Nieuwe leesopdracht</a>
         <a class="button" href="#sjablonen">Opdrachtensjablonen</a>
@@ -302,7 +349,29 @@ function teacherScreen() {
 function studentsScreen() {
   return teacherPage('leerlingen', 'Leerlingen', `${backToDashboard}
     <h1>Alle leerlingen</h1><p class="lead">Klas ${escapeHTML(state.className)} · ${leerlingen.length} leerlingen</p>
+    <p class="section-bottom"><a class="button" href="#resultaten/emma">Bekijk resultaten van Emma <span aria-hidden="true">→</span></a></p>
     <section class="panel form-width">${studentTable(leerlingen)}</section>`);
+}
+
+function resultsScreen() {
+  const assignment = leesopdrachten[0];
+  const answers = [1, 1, 0];
+  const correct = answers.filter((answer, i) => answer === assignment.questions[i].correct).length;
+  return teacherPage('leerlingen', 'Leerlingen', `<a class="button" href="#leerkracht"><span aria-hidden="true">←</span> Terug naar leerkrachtdashboard</a>
+    <h1>Resultaten van Emma</h1><p class="lead">Klas ${escapeHTML(state.className)} · ${escapeHTML(assignment.title)} · Voorbeeldresultaat</p>
+    <div class="result-stats form-width">
+      <div class="panel"><strong>${correct} / ${answers.length}</strong><span class="muted">Vragen juist</span></div>
+      <div class="panel"><strong>4 min 20 s</strong><span class="muted">Tijd voor deze oefening</span></div>
+      <div class="panel"><h2>Extra oefenkans</h2><p class="muted">De exacte vindplaats terugzoeken in de tekst.</p></div>
+    </div>
+    <section class="panel form-width section-gap"><h2>Resultaten per vraag</h2>
+      <ol class="per-question">${assignment.questions.map(({ question, options, correct: right }, i) => {
+        const ok = answers[i] === right;
+        return `<li><strong>${i + 1}. ${escapeHTML(question)} · ${ok ? 'Juist' : 'Fout'}</strong>
+          ${ok ? `<p>${escapeHTML(options[right])}</p>`
+            : `<p>Emma koos: ${escapeHTML(options[answers[i]])}.</p><p>Juiste antwoord: ${escapeHTML(options[right])}.</p>`}</li>`;
+      }).join('')}</ol></section>
+    <p class="section-gap"><a class="button" href="#leerlingen">Bekijk alle leerlingen</a></p>`);
 }
 
 function templatesScreen() {
@@ -374,22 +443,45 @@ function settingsScreen() {
 function parentScreen() {
   const results = [['De verdwenen fiets', 8], ['Het bosavontuur', 9], ['Op kamp', 7]];
   return page('ouder', menu([['ouder', 'Dashboard']], 'ouder'), `<h1>Voortgang van Emma</h1>
-    <section class="panel xp-card"><div><h2 class="large">Level 4</h2><p class="muted">Emma</p></div>
-      <div><p><span>Naar level 5</span><strong>320 / 500 XP</strong></p>${progress(320, 'XP naar level 5', 500)}</div></section>
+    <section class="panel level-card"><h2>Leesniveau en doelen</h2>
+      <div class="level-grid">
+        <div><p class="muted">Huidig AVI-niveau</p><p class="large"><strong>AVI M4</strong></p></div>
+        <div><p class="muted">Streefdoel voor Emma</p><p class="large"><strong>AVI E4</strong></p></div>
+        <div><p class="muted">Hier oefent Emma nu op</p><p>Aanwijzingen in een verhaal gebruiken om een antwoord uit te leggen.</p></div>
+      </div>
+      <p class="muted">Voorbeeldniveaus · het leesniveau wordt door de leerkracht aangevuld.</p></section>
     <div class="parent-grid">
       <section class="panel"><h2>Recente resultaten</h2>
         <ul class="result-list">${results.map(([title, grade]) => `<li><strong>${title}</strong><span>${grade} / 10</span></li>`).join('')}</ul></section>
       <section class="panel"><h2>Evolutie begrijpend lezen</h2>
         <ol class="chart">${[52, 64, 73, 82].map((score, index) => `<li><span class="chart-bar" style="--score: ${score}%" aria-hidden="true"></span>
           <span>Week ${index + 1}<span class="visually-hidden">: ${score}%</span></span></li>`).join('')}</ol></section>
-    </div>`);
+    </div>
+    <section class="panel section-gap"><h2>Samen thuis oefenen</h2>
+      <ul class="tips"><li>Lees samen een korte tekst. Vraag daarna: ‘Wat gebeurt er eerst?’</li>
+        <li>Laat Emma aanwijzen welke zin haar hielp om een antwoord te vinden.</li>
+        <li>Laat Emma het verhaal in haar eigen woorden navertellen.</li></ul></section>`);
+}
+
+/* Start */
+
+function accountScreen() {
+  const roles = [
+    ['Leerling', 'Lees opdrachten en bekijk je eigen resultaten.', 'leerling', 'leerling'],
+    ['Leerkracht', 'Beheer je eigen klas en bekijk resultaten.', 'leerkracht', 'leerkracht'],
+    ['Ouder', 'Volg de leesontwikkeling van je eigen kind.', 'ouder', 'ouder']
+  ];
+  return `<div class="page narrow"><p class="logo">Klasmonster</p>
+    <h1 class="section-gap">Kies je account</h1><p class="lead">Gebruik het demo-account dat bij je rol hoort.</p>
+    <div class="stack">${roles.map(([title, text, hash, label]) => `<section class="panel split"><div><h2>${title}</h2><p class="muted">${text}</p></div>
+      <a class="button primary" href="#${hash}">Open demo voor ${label} <span aria-hidden="true">→</span></a></section>`).join('')}</div></div>`;
 }
 
 /* Schermoverzicht en navigatie */
 
 function indexScreen() {
   return `<div class="page"><h1>Alle schermen</h1><p class="lead">Klik op een scherm of gebruik daarna de pijlen bovenaan.</p>
-    <div class="screen-index">${['Leerling', 'Leerkracht', 'Ouder'].map(role => `<section class="panel"><h2>${role}</h2>
+    <div class="screen-index">${['Start', 'Leerling', 'Leerkracht', 'Ouder'].map(role => `<section class="panel"><h2>${role}</h2>
       <ol>${screens.map(([owner, hash, label], index) => owner === role
         ? `<li value="${index + 1}"><a href="#${hash}">${label}</a></li>` : '').join('')}</ol></section>`).join('')}</div></div>`;
 }
@@ -408,17 +500,18 @@ const teacherScreens = {
   leerlingen: studentsScreen,
   sjablonen: templatesScreen,
   nieuw: newAssignmentScreen,
-  klasinstellingen: settingsScreen
+  klasinstellingen: settingsScreen,
+  resultaten: resultsScreen
 };
-const exerciseScreens = { lezen: readingScreen, vragen: questionScreen, antwoorden: answerScreen, overzicht: overviewScreen };
+const exerciseScreens = { lezen: readingScreen, vragen: questionScreen, antwoorden: answerScreen, overzicht: overviewScreen, oefenen: practiceScreen };
 const otherScreens = {
   monster: monsterScreen, opdrachten: assignmentsScreen, voortgang: progressScreen,
-  ouder: parentScreen, schermen: indexScreen
+  ouder: parentScreen, schermen: indexScreen, start: accountScreen
 };
 
 function render() {
   const { screen, id, step, assignment } = currentRoute();
-  const role = screen === 'schermen' ? '' : screen === 'ouder' ? 'ouder' : teacherScreens[screen] ? 'leerkracht' : 'leerling';
+  const role = ['schermen', 'start'].includes(screen) ? '' : screen === 'ouder' ? 'ouder' : teacherScreens[screen] ? 'leerkracht' : 'leerling';
   for (const link of document.querySelectorAll('[data-role]')) {
     if (link.dataset.role === role) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -469,6 +562,20 @@ app.addEventListener('click', event => {
       save();
       location.hash = `antwoorden/${assignment.id}`;
     }
+  }
+
+  if (target.dataset.action === 'support') {
+    const hint = app.querySelector('#support');
+    hint.hidden = !hint.hidden;
+    target.setAttribute('aria-expanded', String(!hint.hidden));
+  }
+
+  if (target.dataset.practice !== undefined) {
+    const { assignment } = currentRoute();
+    const { practice } = assignment.questions.filter(item => item.practice)[Number(target.dataset.step)];
+    const choice = Number(target.dataset.practice);
+    for (const button of app.querySelectorAll('[data-practice]')) button.setAttribute('aria-pressed', String(button === target));
+    app.querySelector('.practice-feedback').textContent = practice.feedback[choice === practice.correct ? 0 : 1];
   }
 
   if (target.dataset.action === 'add-question') {
